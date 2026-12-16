@@ -1,0 +1,77 @@
+# Render Blueprint for the EKBI Standalone BI v1.0.0 application.
+# Render creates a private Postgres database, a web service, and a daily retention cron job.
+envVarGroups:
+  - name: ekbi-production-secrets
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+
+services:
+  - type: web
+    name: ekbi-standalone-bi
+    runtime: python
+    region: singapore
+    plan: 0.5c-512mb
+    buildCommand: pip install -r requirements-prod.txt
+    preDeployCommand: flask --app wsgi:app db upgrade
+    startCommand: gunicorn wsgi:app --workers 2 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AUTO_CREATE_SCHEMA
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ekbi-standalone-bi-db
+          property: connectionString
+      - key: SESSION_TTL_MINUTES
+        value: "30"
+      - key: SESSION_ABSOLUTE_HOURS
+        value: "12"
+      - key: UPLOAD_MAX_BYTES
+        value: "20971520"
+      - key: ASSET_RETENTION_DAYS
+        value: "90"
+      - key: RETENTION_WARNING_DAYS
+        value: "14"
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - fromGroup: ekbi-production-secrets
+
+  - type: cron
+    name: ekbi-retention-cleanup
+    runtime: python
+    region: singapore
+    plan: 0.5c-512mb
+    schedule: "0 2 * * *"
+    buildCommand: pip install -r requirements-prod.txt
+    startCommand: flask --app wsgi:app cleanup-expired
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AUTO_CREATE_SCHEMA
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ekbi-standalone-bi-db
+          property: connectionString
+      - key: SESSION_TTL_MINUTES
+        value: "30"
+      - key: SESSION_ABSOLUTE_HOURS
+        value: "12"
+      - key: ASSET_RETENTION_DAYS
+        value: "90"
+      - key: RETENTION_WARNING_DAYS
+        value: "14"
+      - fromGroup: ekbi-production-secrets
+
+databases:
+  - name: ekbi-standalone-bi-db
+    databaseName: ekbi_standalone_bi
+    user: ekbi_app
+    region: singapore
+    plan: 0.5c-1g
+    ipAllowList: []

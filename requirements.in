@@ -1,0 +1,12 @@
+# Direct production dependencies; keep in sync with requirements-prod.txt.
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.1.0
+Flask-WTF==1.3.0
+argon2-cffi==25.1.0
+cryptography==51.0.1
+defusedxml==0.7.1
+email-validator==2.4.0
+openpyxl==3.1.5
+psycopg[binary]==3.3.10
+gunicorn==27.0.1
