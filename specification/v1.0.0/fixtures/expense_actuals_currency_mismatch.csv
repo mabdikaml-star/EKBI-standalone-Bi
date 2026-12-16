@@ -1,0 +1,2 @@
+expense_id,period,category,department,currency,amount,tax_basis,status
+E-C1,2027-02,Office,Admin,ZAR,100.00,ex_vat,posted

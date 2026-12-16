@@ -1,0 +1,4 @@
+case_id,period,currency,net_sales_ex_vat,aligned_cogs_ex_vat,confirmed_operating_expenses_ex_vat,population_aligned
+positive,2026-11,ZAR,1000.00,600.00,250.00,true
+negative,2026-12,ZAR,1000.00,700.00,400.00,true
+mismatched_period,2026-11,ZAR,1000.00,600.00,250.00,false

@@ -1,0 +1,4 @@
+budget_id,period,category,department,currency,amount,tax_basis,status
+B-P1,2026-11,Office,Admin,ZAR,500.00,ex_vat,approved
+B-P2,2026-11,Travel,Sales,ZAR,350.00,ex_vat,approved
+B-P3,2026-11,Marketing,Sales,ZAR,70.00,ex_vat,approved

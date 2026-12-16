@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · EKBI Standalone BI{% endblock %}
+{% block content %}<section class="error-card surface"><span class="error-code">{{ code }}</span><h1>{{ message }}</h1><p class="muted">No private data or stack trace is displayed here.</p><a class="button button-primary" href="{{ url_for('dashboard') }}">Return to overview</a></section>{% endblock %}

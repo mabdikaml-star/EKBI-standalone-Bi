@@ -1,0 +1,2 @@
+expense_id,period,category,department,currency,amount,tax_basis,status
+E-INV1,2027-06,Office,Admin,ZAR,NaN,ex_vat,posted

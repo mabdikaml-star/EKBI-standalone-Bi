@@ -1,0 +1,2 @@
+budget_id,period,category,department,currency,amount,tax_basis,status
+B-M1,2027-07,Office,,ZAR,100.00,ex_vat,approved

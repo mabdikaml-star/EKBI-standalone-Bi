@@ -1,0 +1,2 @@
+row_id,snapshot_date,sku,location_id,quantity_on_hand,quantity_unit
+INV-Q1,2026-11-30,SKU-IQ,LOC-1,not_a_number,each

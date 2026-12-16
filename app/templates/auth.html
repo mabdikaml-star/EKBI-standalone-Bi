@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Sign in' }} · EKBI Standalone BI{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside">
+    <p class="eyebrow">YOUR PRIVATE BI WORKSPACE</p>
+    <h1>{{ 'A clearer view starts here.' if mode == 'register' else 'Welcome back.' }}</h1>
+    <p>Every analysis is scoped to your account. Your uploads are encrypted before they are stored, and no one can access your files by changing a URL.</p>
+    <ul class="check-list"><li>Argon2 password hashing</li><li>Server-side, expiring sessions</li><li>Per-account masked identifiers</li></ul>
+  </div>
+  <div class="auth-card">
+    <div class="card-heading"><span class="eyebrow">{{ 'GET STARTED' if mode == 'register' else 'SECURE ACCESS' }}</span><h2>{{ 'Create your account' if mode == 'register' else 'Sign in' }}</h2></div>
+    <form method="post" class="stack-form" autocomplete="on">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if mode == 'login' %}<input type="hidden" name="next" value="{{ next or '' }}">{% endif %}
+      <label>Email address<input type="email" name="email" required maxlength="254" autocomplete="email" value="{{ request.form.get('email','') }}"></label>
+      <label>Password<input type="password" name="password" required minlength="12" maxlength="128" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"></label>
+      {% if mode == 'register' %}
+        <label>Confirm password<input type="password" name="confirm_password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+        <p class="form-note">Use at least 12 characters. Store your password safely; no email recovery flow is configured in this portfolio build.</p>
+      {% endif %}
+      <button class="button button-primary button-full" type="submit">{{ 'Create account' if mode == 'register' else 'Sign in' }}</button>
+    </form>
+    <p class="switch-link">{% if mode == 'register' %}Already have an account? <a href="{{ url_for('login') }}">Sign in</a>{% else %}New to EKBI? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p>
+  </div>
+</section>
+{% endblock %}

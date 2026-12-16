@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}OpenAI settings · EKBI Standalone BI{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">OPTIONAL AI · OPT-IN ONLY</p><h1>Bring your own API key.</h1><p class="lead">AI is not required for deterministic reports. Each question requires fresh consent.</p></div></section>
+<section class="settings-grid">
+  <article class="surface settings-card"><p class="eyebrow">SESSION-ONLY CREDENTIAL</p><h2>{{ 'Key stored for this session' if key_set else 'No key stored' }}</h2><p>Your key is held in the encrypted server-side session, never in a browser token, report, file, or log. It is discarded at logout or session expiry. A new session requires re-entry.</p>
+    <form method="post" class="stack-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>OpenAI API key<input type="password" name="api_key" minlength="30" maxlength="512" autocomplete="new-password" placeholder="sk-…" required></label><button class="button button-primary" type="submit">Save to this session</button></form>
+    {% if key_set %}<form method="post" action="{{ url_for('remove_openai_key') }}" class="remove-key-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-danger" type="submit">Remove key now</button></form>{% endif %}
+  </article>
+  <aside class="surface note-card"><div class="shield-icon">◇</div><h2>Before you enable AI</h2><ul class="check-list"><li>OpenAI API access and billing are separate from a ChatGPT subscription.</li><li>No shared operator-key fallback is used.</li><li>Only aggregate metrics, statuses, caveats, and exception counts are sent.</li><li>Never include personal, customer, or confidential values in your question.</li><li>The deterministic v1.0.0 report remains authoritative.</li></ul><a href="https://platform.openai.com/api-keys" rel="noopener noreferrer" target="_blank" class="text-link">OpenAI API key settings ↗</a></aside>
+</section>
+{% endblock %}

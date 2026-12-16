@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Run analysis · EKBI Standalone BI{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">DETERMINISTIC ENGINE · SPEC 1.0.0</p><h1>Choose the evidence.</h1><p class="lead">Select mapped tables, then explicitly confirm each calculation choice. Missing source information remains unavailable—no tax rates, joins, or status mappings are guessed.</p></div></section>
+{% if not choices %}<section class="empty-state surface"><div class="empty-icon">◎</div><h2>No mapped tables available</h2><p>Upload a file, assign its table role, map columns, and save the row grain/status selection first.</p><a class="button button-primary" href="{{ url_for('uploads_page') }}">Go to uploads</a></section>{% else %}
+{% if demo_mode %}<div class="demo-banner"><strong>Synthetic demo mode</strong><span>These preselected files are synthetic fixtures. Review every selection before running; they are not real customer data.</span></div>{% endif %}
+<form method="post" action="{{ url_for('run_analysis_route') }}" class="analysis-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section class="surface analysis-section"><div class="section-heading"><div><p class="eyebrow">1 · PICK SOURCES</p><h2>Mapped table roles</h2></div><span class="count-badge">{{ choices|length }} tables ready</span></div>
+    <div class="source-grid">
+      {% for role in ['sales','inventory','supplier','expense_actuals','budget','comparison_sales','comparison_inventory'] %}
+      <label class="source-field">{{ role_labels[role] }} <span class="optional">optional</span>
+        <select name="source_{{ role }}"><option value="">Not selected</option>{% for choice in choices_by_role[role] %}<option value="{{ choice.source_value }}" {% if demo_defaults.get(role) == choice.source_value %}selected{% endif %}>{{ choice.label }} · {{ choice.row_count }} rows</option>{% endfor %}</select>
+      </label>
+      {% endfor %}
+    </div>
+    <p class="form-note">At most one table per role can be selected per report. Every source belongs to your account; IDs are verified server-side.</p>
+  </section>
+
+  <section class="surface analysis-section"><div class="section-heading"><div><p class="eyebrow">2 · SALES</p><h2>Sales basis & alignment</h2></div><span class="rule-chip">Decimal · no intermediate rounding</span></div>
+    <div class="form-grid">
+      <label>Amount source<select name="sales_amount_source"><option value="">Select a source</option><option value="line_sales" {% if demo_mode %}selected{% endif %}>Mapped line_sales</option><option value="quantity_x_unit_price">quantity × unit_price</option></select></label>
+      <label>Confirmed currency<input name="sales_currency" maxlength="12" placeholder="e.g. ZAR" {% if demo_mode %}value="ZAR"{% endif %}></label>
+      <label>Discount interpretation<select name="sales_discount_mode"><option value="">Confirm mode</option><option value="line" {% if demo_mode %}selected{% endif %}>Line amount</option><option value="per_unit">Per-unit × quantity</option><option value="percent">Percent (0–100)</option><option value="fraction">Fraction (0–1)</option><option value="none">No discount / zero confirmed</option></select></label>
+      <label>Return convention<select name="sales_return_convention"><option value="">Use explicitly mapped per-row convention</option><option value="signed_adjustment">Signed adjustment</option><option value="positive_subtract">Positive amount to subtract</option></select></label>
+      <label>COGS source<select name="sales_cogs_source"><option value="">Do not calculate gross profit</option><option value="line_cogs" {% if demo_mode %}selected{% endif %}>Mapped line_cogs</option><option value="unit_cogs">Mapped unit_cogs × quantity</option></select></label>
+      <label>Sales periods <span class="optional">comma-separated exact YYYY-MM; blank means all eligible rows</span><input name="sales_periods" maxlength="300" placeholder="2026-11, 2026-12"></label>
+    </div>
+    <div class="check-grid">
+      <label class="check-row"><input type="checkbox" name="sales_discount_absence_zero"> Confirm a missing/blank discount field means zero</label>
+      <label class="check-row"><input type="checkbox" name="sales_return_absence_zero"> Confirm a missing/blank return field means zero for non-return rows</label>
+      <label class="check-row"><input type="checkbox" name="sales_line_id_unique_confirmed"> Confirm mapped sales_line_id is unique</label>
+      <label class="check-row"><input type="checkbox" name="sales_cogs_alignment_confirmed" {% if demo_mode %}checked{% endif %}> Confirm COGS matches the same period, currency, population, and return treatment</label>
+    </div>
+    <label class="wide-field">Explicit row resolutions for repeated sales_line_id values <span class="optional">JSON keyed by source row number, e.g. {"2":true,"3":false}</span><textarea name="sales_row_resolutions" rows="2" placeholder="{}"></textarea></label>
+  </section>
+
+  <section class="surface analysis-section"><div class="section-heading"><div><p class="eyebrow">3 · INVENTORY</p><h2>Snapshot & supplied cost</h2></div><span class="rule-chip">Negative quantities remain signed</span></div>
+    <div class="form-grid">
+      <label>Snapshot date<input type="date" name="inventory_snapshot_date" {% if demo_mode %}value="2026-11-30"{% endif %}></label>
+      <label>Quantity basis<select name="inventory_quantity_field"><option value="">Select one</option><option value="quantity_on_hand" {% if demo_mode %}selected{% endif %}>Quantity on hand</option><option value="quantity_available">Quantity available</option></select></label>
+      <label>Quantity unit<input name="inventory_quantity_unit" maxlength="40" placeholder="e.g. each" {% if demo_mode %}value="each"{% endif %}></label>
+      <label>Currency for supplied-cost estimate<input name="inventory_currency" maxlength="12" placeholder="e.g. ZAR" {% if demo_mode %}value="ZAR"{% endif %}></label>
+      <label>Duplicate key rule<select name="inventory_duplicate_aggregation_rule"><option value="">Block duplicate keys</option><option value="sum">Explicitly approved sum aggregation</option></select></label>
+    </div>
+    <div class="check-grid">
+      <label class="check-row"><input type="checkbox" name="inventory_cost_meaning_confirmed" {% if demo_mode %}checked{% endif %}> Confirm supplied unit cost meaning</label>
+      <label class="check-row"><input type="checkbox" name="inventory_partial_cost_requested"> Explicitly request a partial supplied-cost estimate</label>
+      <label class="check-row"><input type="checkbox" name="inventory_duplicate_aggregation_confirmed"> Confirm the selected duplicate-key aggregation rule</label>
+    </div>
+  </section>
+
+  <section class="surface analysis-section"><div class="section-heading"><div><p class="eyebrow">4 · SUPPLIER / PURCHASE ORDERS</p><h2>Canonical states & value basis</h2></div><span class="rule-chip">Partial receipts never count as fully on time</span></div>
+    <div class="form-grid">
+      <label>Confirmed currency<input name="supplier_currency" maxlength="12" placeholder="e.g. ZAR" {% if demo_mode %}value="ZAR"{% endif %}></label>
+      <label>Confirmed tax basis<input name="supplier_tax_basis" maxlength="24" placeholder="ex_vat / vat_inclusive" {% if demo_mode %}value="ex_vat"{% endif %}></label>
+      <label>PO value states <span class="optional">comma-separated canonical states</span><input name="supplier_value_states" maxlength="160" placeholder="fully_received" {% if demo_mode %}value="fully_received"{% endif %}></label>
+      <label>Adjustment class field<input name="supplier_adjustment_class_field" value="adjustment_class" maxlength="60"></label>
+      <label>Adjustment approval field<input name="supplier_adjustment_approval_field" value="adjustment_approval_confirmed" maxlength="60"></label>
+      <label>Apply approved adjustment to<select name="supplier_adjustment_metric"><option value="">No adjustment inclusion</option><option value="original_po_value">Original PO value</option><option value="received_value">Received value</option><option value="invoice_value">Invoice value</option></select></label>
+      <label>Approved adjustment class values<input name="supplier_adjustment_classes" maxlength="200" placeholder="e.g. approved_credit_note"></label>
+    </div>
+    <label class="wide-field">Exact source-state → canonical-state mapping <span class="optional">JSON only; use fully_received, partially_received, cancelled, incomplete</span><textarea name="supplier_state_mapping_json" rows="3" {% if demo_mode %}data-demo-default="{{ demo_state_mapping }}"{% endif %} placeholder='{"received":"fully_received","partial":"partially_received","void":"cancelled","open":"incomplete"}'></textarea></label>
+    <label class="wide-field">Explicit PO row resolutions <span class="optional">JSON keyed by source row number</span><textarea name="supplier_row_resolutions" rows="2" placeholder="{}"></textarea></label>
+  </section>
+
+  <section class="surface analysis-section"><div class="section-heading"><div><p class="eyebrow">5 · FINANCE / BUDGET</p><h2>Exact matching scope</h2></div><span class="rule-chip">No FX conversion or zero-fill</span></div>
+    <div class="form-grid">
+      <label>Periods <span class="optional">comma-separated exact YYYY-MM</span><input name="finance_periods" maxlength="300" placeholder="2026-11" {% if demo_mode %}value="2026-11"{% endif %}></label>
+      <label>Confirmed currencies <span class="optional">comma-separated exact codes</span><input name="finance_currencies" maxlength="100" placeholder="ZAR" {% if demo_mode %}value="ZAR"{% endif %}></label>
+      <label>Confirmed tax bases <span class="optional">comma-separated exact values</span><input name="finance_tax_bases" maxlength="100" placeholder="ex_vat" {% if demo_mode %}value="ex_vat"{% endif %}></label>
+      <label>Expense adjustment classes<input name="finance_expense_adjustment_classes" maxlength="200" placeholder="approved_credit_note"></label>
+      <label>Approved negative expense statuses<input name="finance_approved_negative_statuses" maxlength="200" placeholder="credit_note"></label>
+      <label>Budget adjustment classes<input name="finance_budget_adjustment_classes" maxlength="200" placeholder="credit_adjustment"></label>
+      <label>Budget duplicate rule<select name="budget_duplicate_aggregation_rule"><option value="">Block unresolved duplicate keys</option><option value="sum">Explicitly approved sum aggregation</option></select></label>
+    </div>
+    <div class="check-grid">
+      <label class="check-row"><input type="checkbox" name="finance_all_periods_confirmed"> Confirm all eligible periods when period list is blank</label>
+      <label class="check-row"><input type="checkbox" name="budget_duplicate_aggregation_confirmed"> Confirm budget duplicate aggregation</label>
+    </div>
+    <label class="wide-field">Budget row resolutions <span class="optional">JSON keyed by source row number, e.g. {"2":true,"3":false}</span><textarea name="budget_row_resolutions" rows="2" placeholder="{}"></textarea></label>
+  </section>
+
+  <section class="surface analysis-section"><div class="section-heading"><div><p class="eyebrow">6 · SIDE-BY-SIDE COMPARISON</p><h2>Sales quantity vs inventory snapshot</h2></div><span class="rule-chip">No ratio, stockout, or causal inference</span></div>
+    <div class="form-grid">
+      <label>Sales period<input name="comparison_sales_period" maxlength="7" placeholder="2026-11" {% if demo_mode %}value="2026-11"{% endif %}></label>
+      <label>Inventory snapshot date<input type="date" name="comparison_snapshot_date" {% if demo_mode %}value="2026-11-30"{% endif %}></label>
+      <label>Compatible quantity unit<input name="comparison_quantity_unit" maxlength="40" placeholder="each" {% if demo_mode %}value="each"{% endif %}></label>
+      <label>Duplicate inventory rule<select name="comparison_duplicate_aggregation_rule"><option value="">Block duplicate keys</option><option value="sum">Explicitly approved sum</option></select></label>
+    </div>
+    <div class="check-grid">
+      <label class="check-row"><input type="checkbox" name="comparison_key_correspondence_confirmed" {% if demo_mode %}checked{% endif %}> Confirm the sales and inventory keys use the same product master</label>
+      <label class="check-row"><input type="checkbox" name="comparison_return_units_confirmed" {% if demo_mode %}checked{% endif %}> Confirm sales return-unit treatment</label>
+      <label class="check-row"><input type="checkbox" name="comparison_duplicate_aggregation_confirmed"> Confirm duplicate inventory sum rule</label>
+      <label class="check-row"><input type="checkbox" name="comparison_location_rollup_confirmed"> Confirm inventory roll-up across locations to product</label>
+    </div>
+  </section>
+
+  <section class="surface analysis-section operating-section"><div class="section-heading"><div><p class="eyebrow">7 · OPTIONAL OPERATING RESULT</p><h2>Same-period, same-population only</h2></div><span class="rule-chip">Not a complete P&amp;L</span></div><p>Calculated only when net sales, aligned COGS, and confirmed ex-VAT operating expenses are all complete and share one exact period, currency, and population. Exact wording: <strong>Simplified operating result before non-operating items and tax.</strong></p><label class="check-row"><input type="checkbox" name="operating_alignment_confirmed"> I explicitly confirm that the selected sales, COGS, and expense populations align for the same period and business scope</label></section>
+
+  <div class="run-footer"><p>Reports are immutable snapshots using metric definition v1.0.0. Unavailable metrics are not converted to zero.</p><button class="button button-primary button-large" type="submit">Run deterministic analysis →</button></div>
+</form>
+{% endif %}
+{% endblock %}

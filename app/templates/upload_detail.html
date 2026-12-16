@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Configure {{ upload.title }} · EKBI Standalone BI{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">UPLOAD CONFIGURATION</p><h1>{{ upload.title }}</h1><p class="lead">Assign each table a role and explicitly map its fields. Header matches are preselected as a convenience, but no metric runs until you save and confirm the mapping.</p></div><div class="heading-actions"><a class="button button-secondary" href="{{ url_for('uploads_page') }}">← All uploads</a></div></section>
+<div class="privacy-note"><strong>Privacy boundary:</strong> This setup shows headers and row counts only—not raw rows or source IDs. No identifiable drill-down is available in v1.</div>
+<section class="surface mapping-surface">
+  <div class="section-heading"><div><p class="eyebrow">TABLES IN FILE</p><h2>Roles & field mapping</h2></div><span class="count-badge">{{ tables|length }} table(s)</span></div>
+  <form id="mapping-form" method="post" action="{{ url_for('save_mapping', upload_id=upload.id) }}" data-roles="{{ role_fields|tojson|forceescape }}" data-grains="{{ role_grains|tojson|forceescape }}" data-status-fields="{{ status_fields|tojson|forceescape }}" data-role-labels="{{ role_labels|tojson|forceescape }}" data-tables="{{ tables|tojson|forceescape }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="table_config_json" id="table-config-json" value="">
+    <div id="mapping-cards" class="mapping-cards"><p class="muted">Loading table mapping controls…</p></div>
+    <div class="form-actions"><button class="button button-primary" type="submit">Save roles and mappings</button><span class="form-note">Status inclusion and row-grain confirmations are stored with this upload.</span></div>
+  </form>
+</section>
+<section class="surface danger-zone"><div><p class="eyebrow">FILE LIFECYCLE</p><h2>Delete this upload</h2><p>Deleting removes the encrypted original, parsed rows, and mappings from this account.</p></div><form method="post" action="{{ url_for('delete_upload', upload_id=upload.id) }}" data-confirm="Delete this upload and its encrypted data? This cannot be undone."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-danger" type="submit">Delete upload</button></form></section>
+{% endblock %}

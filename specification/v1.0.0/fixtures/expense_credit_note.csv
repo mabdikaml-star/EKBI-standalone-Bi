@@ -1,0 +1,2 @@
+expense_id,period,category,department,currency,amount,tax_basis,status
+E-CN1,2027-04,Office,Admin,ZAR,-50.00,ex_vat,credit_note

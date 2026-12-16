@@ -1,0 +1,3 @@
+period,sku,quantity,quantity_unit,net_sales_ex_vat,currency
+2026-11,SKU-PA,3,each,300.00,ZAR
+2026-11,SKU-PB,2,each,200.00,ZAR

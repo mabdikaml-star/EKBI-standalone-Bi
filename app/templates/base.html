@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}EKBI Standalone BI{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}" aria-label="EKBI Standalone BI home">
+      <span class="brand-mark">E</span>
+      <span><strong>EKBI</strong><small>Standalone BI</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      {% if g.user %}
+        <a href="{{ url_for('dashboard') }}">Overview</a>
+        <a href="{{ url_for('uploads_page') }}">Files</a>
+        <a href="{{ url_for('analysis_page') }}">Analysis</a>
+        <a href="{{ url_for('demo_info') }}">Demo</a>
+        <a href="{{ url_for('retention_page') }}">Retention</a>
+        <a href="{{ url_for('openai_settings') }}">AI settings</a>
+        <form class="nav-form" method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="nav-button" type="submit">Sign out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Sign in</a>
+        <a class="nav-cta" href="{{ url_for('register') }}">Create account</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="page-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <span>Independent project · Metric specification 1.0.0</span>
+    <span>Deterministic results are authoritative. No payments or subscriptions.</span>
+  </footer>
+</body>
+</html>

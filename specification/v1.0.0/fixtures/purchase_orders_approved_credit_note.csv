@@ -1,0 +1,2 @@
+po_id,supplier_id,po_state,invoice_value,currency,tax_basis,value_class,credit_note_confirmed
+CN-001,SUP-CN,credit_note,-50.00,ZAR,ex_vat,approved_credit_note,true

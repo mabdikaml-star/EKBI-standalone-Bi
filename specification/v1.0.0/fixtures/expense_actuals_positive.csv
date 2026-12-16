@@ -1,0 +1,4 @@
+expense_id,period,category,department,currency,amount,tax_basis,status
+E-P1,2026-11,Office,Admin,ZAR,600.00,ex_vat,posted
+E-P2,2026-11,Travel,Sales,ZAR,400.00,ex_vat,posted
+E-P3,2026-11,IT,Admin,ZAR,30.00,ex_vat,posted

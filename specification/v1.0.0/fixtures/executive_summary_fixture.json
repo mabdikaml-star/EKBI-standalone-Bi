@@ -1,0 +1,18 @@
+{
+  "fixture_scope": "synthetic presentation metadata only",
+  "report_id": "SYNTH-REPORT-001",
+  "definition_version": "0.1.0-draft",
+  "overall_status": "partial",
+  "source_manifest": [
+    {"table_role": "sales_lines", "selected": true, "masked_label": "Sales source A"},
+    {"table_role": "budgets", "selected": true, "masked_label": "Budget source B"}
+  ],
+  "metric_statuses": [
+    {"metric_id": "sales.net_sales_ex_vat", "status": "complete", "value": "330.00", "unit": "ZAR", "lineage": ["sales_lines_positive.csv"]},
+    {"metric_id": "finance.matched_budget_variance_amount", "status": "unavailable", "value": null, "unit": "ZAR", "reason": "fixture intentionally has no aligned budget key"}
+  ],
+  "data_quality": {"possible_duplicate_sales_lines": 0, "missing_required_values": 0, "unmatched_budget_keys": 1},
+  "assumptions": ["synthetic-only", "no general joins", "identifiers masked"],
+  "unresolved_questions": ["Budget period alignment has not been confirmed."],
+  "prohibited_output": ["weighted health score", "causal claim", "forecast"]
+}

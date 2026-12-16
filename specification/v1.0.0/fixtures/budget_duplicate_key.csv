@@ -1,0 +1,3 @@
+budget_id,period,category,department,currency,amount,tax_basis,status
+B-D1,2027-03,Office,Admin,ZAR,200.00,ex_vat,approved
+B-D2,2027-03,Office,Admin,ZAR,300.00,ex_vat,approved

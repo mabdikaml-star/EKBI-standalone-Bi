@@ -1,0 +1,3 @@
+po_id,supplier_id,order_date,promised_date,final_receipt_date,po_state,ordered_quantity,received_quantity,currency,original_po_value,received_value,invoice_value
+LATE-001,SUP-A,2026-11-01,2026-11-05,2026-11-06,fully_received,1,1,ZAR,100.00,90.00,95.00
+LATE-002,SUP-B,2026-11-01,2026-11-10,2026-11-15,fully_received,1,1,ZAR,200.00,180.00,185.00

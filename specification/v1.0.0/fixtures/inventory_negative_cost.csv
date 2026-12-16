@@ -1,0 +1,2 @@
+row_id,snapshot_date,sku,location_id,quantity_on_hand,quantity_unit,unit_cost,currency
+C003,2026-11-30,SKU-C3,LOC-1,-2,each,10.00,ZAR

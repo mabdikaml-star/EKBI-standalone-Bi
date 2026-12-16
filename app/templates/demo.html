@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Synthetic demo · EKBI Standalone BI{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">SAFE WALKTHROUGH</p><h1>Explore with synthetic data.</h1><p class="lead">Load a self-contained demonstration using versioned fixtures. It includes sales, inventory, supplier POs, finance/budget, and a side-by-side product comparison.</p></div></section>
+<section class="demo-grid">
+  <article class="surface demo-card demo-primary"><span class="demo-number">01</span><p class="eyebrow">SYNTHETIC ONLY</p><h2>Load the demo workspace</h2><p>Seven synthetic CSVs are added to your account, encrypted like regular uploads, and preconfigured with explicit fixture assumptions. Nothing is shared with other users.</p><form method="post" action="{{ url_for('demo_load') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-primary" type="submit">Load synthetic demo →</button></form></article>
+  <article class="surface demo-card"><span class="demo-number">02</span><p class="eyebrow">WHAT YOU'LL SEE</p><h2>Reconciliation, not guesswork</h2><ul class="check-list"><li>Sales ex-VAT total and gross profit</li><li>Signed inventory quantity</li><li>Fully received PO delivery metrics</li><li>Exact-key budget variance and unmatched values</li><li>Masked SKU comparison with a selected snapshot</li></ul></article>
+  <article class="surface demo-card"><span class="demo-number">03</span><p class="eyebrow">YOUR CONTROL</p><h2>Review before running</h2><p>Demo options are only prefilled for synthetic fixtures. The report still records assumptions, exclusions, status and exception counts. Change or delete the demo files at any time.</p><a class="text-link" href="{{ url_for('uploads_page') }}">Manage uploads →</a></article>
+</section>
+<div class="privacy-note"><strong>Important:</strong> This is not a production security certification, audited financial report, live AI response, or deployed service. It demonstrates the application workflow and approved deterministic definitions.</div>
+{% endblock %}

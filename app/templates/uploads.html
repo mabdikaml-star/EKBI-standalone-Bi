@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Files · EKBI Standalone BI{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">ENCRYPTED SOURCE FILES</p><h1>Upload your data.</h1><p class="lead">CSV, TSV, and XLSX files are parsed with size, worksheet, row, column, and cell limits. Raw uploads and parsed rows are encrypted in the relational database.</p></div></section>
+<section class="upload-layout">
+  <article class="surface upload-card">
+    <div class="section-heading"><div><p class="eyebrow">NEW SOURCE</p><h2>Add a file</h2></div><span class="limit-badge">20 MiB max</span></div>
+    <form method="post" enctype="multipart/form-data" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Display title <span class="optional">optional</span><input type="text" name="title" maxlength="120" placeholder="e.g. Sales export · November"></label>
+      <label class="file-picker">Choose a file<input type="file" name="file" accept=".csv,.tsv,.xlsx,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></label>
+      <div class="file-rules"><span>✓ CSV and TSV</span><span>✓ XLSX worksheets</span><span>✕ Macros, XLS, ZIP</span></div>
+      <button class="button button-primary button-full" type="submit">Encrypt and upload</button>
+    </form>
+    <p class="form-note">Do not upload files you do not have permission to analyze. Source rows are never shown in report drill-downs or sent to AI.</p>
+  </article>
+  <aside class="surface privacy-card"><div class="shield-icon">⌑</div><h2>Your data stays yours.</h2><ul class="check-list"><li>Per-account access checks on every file/report route</li><li>Application-level encryption before database storage</li><li>No local-disk persistence requirement on Render</li><li>90-day inactive retention, 14-day warning, and deletion controls</li></ul><a class="text-link" href="{{ url_for('retention_page') }}">Review retention policy →</a></aside>
+</section>
+<section class="surface table-section"><div class="section-heading"><div><p class="eyebrow">SOURCE INVENTORY</p><h2>Your uploads</h2></div><span class="count-badge">{{ uploads|length }} files</span></div>
+  {% if uploads %}<div class="table-wrap"><table><thead><tr><th>File</th><th>Format</th><th>Size</th><th>Added</th><th>Tables</th><th></th></tr></thead><tbody>{% for upload in uploads %}<tr><td><strong>{{ upload.title }}</strong><small class="table-sub">{{ upload.original_filename }}</small></td><td>{{ upload.file_extension|upper }}</td><td>{{ upload.file_size_bytes|filesizeformat }}</td><td>{{ upload.created_at.strftime('%Y-%m-%d') }}</td><td>{{ upload.table_configs|length }}</td><td><a class="table-link" href="{{ url_for('upload_detail', upload_id=upload.id) }}">Configure →</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-inline"><p>Nothing uploaded yet. Start with a synthetic demo or upload a file above.</p><a href="{{ url_for('demo_info') }}">Load demo →</a></div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,3 @@
+row_id,snapshot_date,sku,location_id,quantity_on_hand,quantity_unit
+Q001,2026-11-30,SKU-P1,LOC-1,4,each
+Q002,2026-11-30,SKU-P2,LOC-1,3,each
