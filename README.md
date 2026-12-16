@@ -18,6 +18,17 @@ An independent, upload-driven business intelligence application for customer-pro
 - 90-day inactivity retention, a 14-day warning, customer keep/delete controls, and a daily Render cleanup job.
 - Render Postgres, web-service, migration, health-check, and cron-job configuration; GitHub Actions test workflow.
 
+## Application Screenshots
+
+### 1. Workspace Overview
+![EKBI Workspace Overview](ekbi-01-workspace-overview.png)
+
+### 2. File Uploads
+![EKBI File Uploads](ekbi-02-file-uploads.png)
+
+### 3. Analysis Setup
+![EKBI Analysis Setup](ekbi-03-analysis-setup.png)
+
 ## Quick start
 
 Requirements: CPython 3.13, `pip`, and a browser.
