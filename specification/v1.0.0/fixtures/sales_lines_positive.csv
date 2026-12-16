@@ -1,0 +1,4 @@
+sales_line_id,order_id,sales_date,sku,quantity,unit_price,line_sales,discount_amount,line_sales_includes_discount,line_sales_includes_returns,return_amount,return_convention,vat_basis,vat_amount,vat_after_adjustments_confirmed,line_cogs,status,currency
+L001,O-100,2026-10-05,SKU-A,2,100.00,180.00,20.00,true,false,0.00,none,ex_vat,,false,120.00,posted,ZAR
+L002,O-100,2026-10-05,SKU-B,1,100.00,100.00,0.00,true,false,0.00,none,ex_vat,,false,70.00,posted,ZAR
+L003,O-200,2026-11-12,SKU-C,1,50.00,50.00,0.00,true,false,0.00,none,ex_vat,,false,30.00,posted,ZAR

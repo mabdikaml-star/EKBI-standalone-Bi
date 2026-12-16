@@ -1,0 +1,2 @@
+sales_line_id,order_id,sales_date,sku,quantity,unit_price,line_sales,discount_amount,line_sales_includes_discount,line_sales_includes_returns,return_amount,return_convention,vat_basis,vat_amount,vat_after_adjustments_confirmed,line_cogs,status,currency
+NEG-001,O-903,2026-11-27,SKU-RET,0,0.00,0.00,0.00,true,false,25.00,positive_subtract,ex_vat,,false,,posted,ZAR

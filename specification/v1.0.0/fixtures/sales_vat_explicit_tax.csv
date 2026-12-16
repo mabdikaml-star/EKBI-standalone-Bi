@@ -1,0 +1,2 @@
+sales_line_id,order_id,sales_date,sku,quantity,unit_price,line_sales,discount_amount,line_sales_includes_discount,line_sales_includes_returns,return_amount,return_convention,vat_basis,vat_amount,vat_after_adjustments_confirmed,line_cogs,status,currency
+T001,O-400,2026-11-22,SKU-T,1,115.00,115.00,0.00,true,false,0.00,none,vat_inclusive,15.00,true,,posted,ZAR
