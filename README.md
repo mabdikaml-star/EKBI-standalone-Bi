@@ -1,3 +1,8 @@
+Live Application
+
+Try EKBI Standalone BI: https://ekbi-standalone-bi.ethiodeploy.app/
+
+Note: The free hosting plan may take up to 30 seconds to wake up after inactivity.
 # EKBI Standalone BI — v1.0.0
 
 An independent, upload-driven business intelligence application for customer-provided operational data. The analytical engine is deterministic and versioned; every metric retains a status, calculation basis, lineage, and caveats. Optional AI is a separate, customer-keyed explanation layer and never replaces the deterministic report.
