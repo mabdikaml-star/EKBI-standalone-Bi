@@ -1,6 +1,7 @@
 Live Application
 
 Try EKBI Standalone BI: https://ekbi-standalone-bi.ethiodeploy.app/
+Live demo if the first site doesnt work:https://ekbi-standalone-bi.ethiodeploy.xyz/
 
 Note: The free hosting plan may take up to 30 seconds to wake up after inactivity.
 # EKBI Standalone BI — v1.0.0
